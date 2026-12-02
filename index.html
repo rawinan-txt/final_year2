@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ปฏิทินอ่านหนังสือสอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical study companion — a tool opened mid-use
+   IDEA: a wall calendar for exam season, study blocks as coloured stickers, exams stamped red
+   PICTURE: the calendar itself — month grid or weekly time grid
+   COLOUR and TYPE: white ground, deep teal header (like the exam portal), one colour per course; IBM Plex Sans Thai
+   LAYOUT: header with countdown + course progress, toolbar, calendar, edit dialog */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f7,#0e1514);--card:light-dark(#fff,#16201f);--ink:light-dark(#14201e,#e6efed);
+--mute:light-dark(#5d6b68,#9aaba7);--line:light-dark(#dfe6e4,#26332f);--teal:light-dark(#0b5d63,#5cc4c0);
+--tealbg:light-dark(#d5ece8,#173a38);--exam:light-dark(#b42318,#ff8a80);--exambg:light-dark(#fdecea,#3a1a18);--soft:light-dark(#f1f4f3,#121a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(3vw,12px)}
+.wrap{max-width:1360px;margin:0 auto}
+header.band{background:var(--teal);color:#fff;padding-bottom:20px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header.band{color:#06201f}}
+:root[data-theme=dark] header.band{color:#06201f}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.sub{opacity:.85;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.count{background:rgba(255,255,255,.15);border-radius:14px;padding:10px 16px;min-width:240px}
+.count b{display:block;font-size:clamp(20px,3vw,28px);line-height:1.15}
+.count small{opacity:.9}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin-top:16px}
+.co{background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;border-left:6px solid var(--c)}
+.co .n{font-weight:600;font-size:14px;line-height:1.3}.co .m{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1360px;margin:0 auto 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button.on{background:var(--teal);color:#fff}
+:root[data-theme=dark] .seg button.on,:root[data-theme=dark] .pri{color:#06201f}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+.danger{color:var(--exam)}
+.wk{font-weight:600;padding:0 6px}
+.sp{flex:1}
+.cal{max-width:1360px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--tealbg);font-size:14px;font-weight:600;text-align:center}
+.dow div{padding:8px 2px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cell{min-height:150px;border-right:1px solid var(--line);border-top:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative}
+.cell:nth-child(7n){border-right:0}
+.cell.out{background:var(--soft)}.cell.out .dn{opacity:.45}
+.cell.past{opacity:.6}
+.cell.today{box-shadow:inset 0 0 0 2px var(--teal)}
+.cell.over{background:var(--tealbg)}
+.dn{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;padding:0 2px}
+.dn .t{font-size:12px;color:var(--mute);font-weight:400}
+.dn .today-n{background:var(--teal);color:#fff;border-radius:20px;padding:0 8px}
+.ev{display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.3;padding:3px 5px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,var(--card));border-left:4px solid var(--c);cursor:pointer;overflow:hidden}
+.ev .h{flex:none;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;color:var(--c)}
+.ev .l{flex:1 1 0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.ev.done{opacity:.5}.ev.done .l{text-decoration:line-through}
+.ev.exam{background:var(--exambg);border:1.5px solid var(--exam);border-left-width:4px;--c:var(--exam);font-weight:600}
+.ev:hover{filter:brightness(.96)}
+.addhint{margin-top:auto;font-size:12px;color:var(--mute);opacity:0;text-align:center}
+.cell:hover .addhint{opacity:1}
+/* week time grid */
+.wscroll{overflow-x:auto}
+.week{display:grid;grid-template-columns:52px repeat(7,minmax(110px,1fr));min-width:820px}
+.wh{background:var(--tealbg);font-size:14px;font-weight:600;text-align:center;padding:6px 2px;border-left:1px solid var(--line);line-height:1.3}
+.wh small{display:block;font-weight:400;color:var(--mute)}
+.wh.today{background:var(--teal);color:#fff}.wh.today small{color:#fff}
+.hours{position:relative}
+.hours div{position:absolute;right:6px;font-size:12px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.col{position:relative;border-left:1px solid var(--line);cursor:pointer;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--hh)}
+.col.out{background-color:var(--soft)}
+.blk{position:absolute;left:3px;right:3px;border-radius:7px;padding:3px 6px;font-size:12.5px;line-height:1.3;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--card));border-left:4px solid var(--c);cursor:pointer}
+.blk b{color:var(--c);font-variant-numeric:tabular-nums}
+.blk.done{opacity:.5}.blk.done span{text-decoration:line-through}
+.blk.exam{background:var(--exambg);border:1.5px solid var(--exam);border-left-width:4px;--c:var(--exam)}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--exam);z-index:2}
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dl{padding:18px;display:flex;flex-direction:column;gap:12px}
+.dl h2{margin:0;font-size:20px}
+.dl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.dl input,.dl select,.dl textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+.dl textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ckl{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-size:16px!important}
+.ckl input{width:22px;height:22px;min-height:0;accent-color:var(--teal)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.panel{max-width:1360px;margin:0 auto 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:none}
+.panel.on{display:block}
+.panel textarea{width:100%;font:13px ui-monospace,monospace;height:120px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ih{max-width:1360px;margin:28px auto 10px;font-size:22px}.ih small{font-size:14px;font-weight:400;color:var(--mute)}
+.info{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px}
+.ic{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 16px;font-size:15px}
+.ic h3{margin:0;font-size:16px}.ic .w{color:var(--c);font-weight:600;font-size:14px;margin:2px 0 8px}.ic p{margin:0 0 6px}.ic p.g{color:var(--mute);font-size:14px}
+.cal.tp{background:none;border:0;overflow:visible}
+.tph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin:0 0 12px}.tph h2{margin:0;font-size:22px}.tph small{color:var(--mute);font-size:14px}
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.tc{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:14px 16px}
+.tc h3{margin:0;font-size:17px;line-height:1.3}.tc .w{color:var(--c);font-weight:600;font-size:14px;margin:2px 0 6px}
+.tc .fm{font-size:14px;margin:0 0 4px}.tc .nt{font-size:13px;color:var(--mute);margin:0 0 10px}
+.tc .pg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}.tc .pg .bar{flex:1;margin:0}
+.tg{font-size:13px;font-weight:700;color:var(--c);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.ti{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer;align-items:start}
+.ti:last-child{border-bottom:0}.ti input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--c);cursor:pointer}
+.ti b{font-weight:600;font-size:15px;line-height:1.35}.ti span{grid-column:2;font-size:13px;color:var(--mute);line-height:1.45}
+.ti.ok b{text-decoration:line-through;opacity:.6}
+.today-bar{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;background:var(--teal);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+:root[data-theme=dark] .today-bar{color:#06201f}
+.today-bar b{font-size:20px;display:block;line-height:1.2}.today-bar span{opacity:.9}
+.today-bar .sel{display:flex;align-items:center;gap:6px;font-size:14px}
+.today-bar select{font:inherit;font-size:15px;border-radius:10px;padding:6px 8px;min-height:42px;border:0;color:#14201e;background:#fff}
+.today-bar button{background:rgba(255,255,255,.15);color:inherit;border-color:rgba(255,255,255,.4)}.today-bar button.pri{background:#fff;color:#0b5d63}
+.ti.hl{background:color-mix(in srgb,var(--c) 14%,var(--card));border-radius:8px;padding:7px 6px;border-bottom-color:transparent;box-shadow:inset 3px 0 0 var(--c)}
+.ti.rv{background:var(--soft);border-radius:8px;padding:7px 6px}
+.ti em{font-style:normal;font-size:12px;font-weight:700;background:var(--c);color:#fff;border-radius:20px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.ti em.r{background:none;color:var(--c);border:1px solid var(--c)}
+.ti .pl{font-size:12px;opacity:.85}
+.xs{max-width:1360px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.xc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px 10px;cursor:pointer;line-height:1.35;transition:border-color .15s}
+.xc::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.xc:hover{border-color:color-mix(in srgb,var(--c) 50%,var(--line))}
+.xc .xd{font-size:12.5px;color:var(--mute)}.xc .xn{font-weight:600;font-size:15px}.xc .xt{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.xc .xl{position:absolute;top:8px;right:10px;font-size:12px;color:var(--mute)}
+.xc.next{border-color:var(--exam);background:color-mix(in srgb,var(--exam) 6%,var(--card))}
+.xc.next .xl{color:var(--exam);font-weight:600}
+.xc.done{opacity:.45}
+@media(max-width:900px){.xs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.xs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell.hasexam{background:color-mix(in srgb,var(--exam) 4%,var(--card))}
+.xb{font-size:11px;font-weight:600;color:var(--exam);margin-left:6px}
+.ev.exam{background:color-mix(in srgb,var(--exam) 10%,var(--card))!important;border:0!important;border-left:3px solid var(--exam)!important;color:var(--ink);padding:5px 7px;font-weight:600}
+.ev.exam .h{color:var(--exam)}.ev.exam .l{-webkit-line-clamp:3}
+.blk.exam{background:color-mix(in srgb,var(--exam) 12%,var(--card))!important;border:0!important;border-left:3px solid var(--exam)!important;color:var(--ink);font-weight:600;z-index:1}
+.blk.exam b{color:var(--exam)}
+.wh.ex{color:var(--exam)}
+.rd{font:inherit;font-size:13px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));border-radius:20px;padding:3px 12px;min-height:30px;margin-top:6px;cursor:pointer;justify-self:start;grid-column:2}
+.rd:hover{background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.rb h3{font-size:19px;margin:26px 0 8px;line-height:1.35}.rb h3:first-child{margin-top:4px}.rb h4{font-size:16.5px;margin:18px 0 6px}
+.rb p{margin:0 0 12px}.rb ul,.rb ol{margin:0 0 12px;padding-left:22px}.rb li{margin:3px 0}
+.rb code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.rb pre{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;line-height:1.6;background:#14201e;color:#e6efed;border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 14px;white-space:pre}
+.qz{display:flex;flex-direction:column;gap:14px}
+.qz .qbar{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qz .qbar b{font-size:17px}.qz .qbar .sp{flex:1}
+.qz .qc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.qz .qc h4{margin:0 0 8px;font-size:16px}.qz .qc h4 small{color:var(--mute);font-weight:400;margin-right:6px}
+.qz .qc pre{margin:0 0 10px}
+.qz .op{display:block;width:100%;text-align:left;margin:6px 0;min-height:42px;font-family:inherit}
+.qz .op.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));font-weight:600}
+.qz .op.ok{border-color:#1a8a4a;background:color-mix(in srgb,#1a8a4a 16%,var(--card))}
+.qz .op.bad{border-color:#c0392b;background:color-mix(in srgb,#c0392b 14%,var(--card))}
+.qz .qc.right{border-left:5px solid #1a8a4a}.qz .qc.wrong{border-left:5px solid #c0392b}.qz .qc.skip{border-left:5px solid var(--mute)}
+.qz .why{margin-top:8px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.qz .qretry{margin-left:6px;padding:2px 8px;font-size:12px;min-height:0}
+.qz .go{background:var(--c);color:#fff;border-color:var(--c);font-weight:600}
+.qz .flt button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.rb .tip{background:color-mix(in srgb,var(--c) 9%,var(--card));border-left:4px solid var(--c);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.rb .ex{background:color-mix(in srgb,var(--exam) 7%,var(--card));border-left:4px solid var(--exam);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.rb .pg{display:inline-block;font-size:11.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:20px;padding:0 7px;margin:0 2px;white-space:nowrap;vertical-align:1px}
+.topnav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(3vw,12px)}
+.brand{font-size:16px;color:var(--teal)}
+.topnav .seg a{display:inline-flex;align-items:center;padding:6px 16px;min-height:38px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+.topnav .seg a.on{background:var(--teal);color:#fff}
+:root[data-theme=dark] .topnav .seg a.on{color:#06201f}
+#readPage{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1360px;margin:0 auto;min-height:calc(100dvh - 56px)}
+#readPage[hidden]{display:none}
+.rs{border-right:1px solid var(--line);padding:14px 10px 30px;position:sticky;top:55px;align-self:start;max-height:calc(100dvh - 55px);overflow-y:auto}
+.rs h3{font-size:13px;margin:14px 8px 4px;color:var(--c);display:flex;justify-content:space-between;gap:6px}.rs h3:first-child{margin-top:0}
+.rs h3 small{color:var(--mute);font-weight:400}
+.ri{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 8px;min-height:38px;font-size:14px;line-height:1.35;color:var(--ink)}
+.ri:hover{background:var(--soft)}.ri.on{background:color-mix(in srgb,var(--c) 14%,var(--card));font-weight:600}
+.ri .dot{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 60%,var(--line));display:grid;place-items:center;font-size:10px;color:#fff}
+.ri.ok .dot{background:var(--c);border-color:var(--c)}.ri.ok .dot::after{content:"✓"}
+.ri .tday{flex:none;margin-left:auto;font-size:11px;font-weight:700;color:var(--c)}
+.rs .soon{font-size:13px;color:var(--mute);padding:4px 8px}
+.ra{min-width:0}
+.rh{position:sticky;top:55px;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 26px 0}
+.rh .rc{font-size:13px;color:var(--c);font-weight:600}.rh h1{margin:2px 0 4px;font-size:clamp(20px,3vw,28px);line-height:1.25}
+.rh .rf{font-size:12.5px;color:var(--mute);margin-bottom:6px;overflow-wrap:anywhere}
+.rtabs{display:flex;gap:4px}.rtabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;min-height:40px;font-weight:600;color:var(--mute)}
+.rtabs button.on{color:var(--c);border-bottom-color:var(--c)}
+.rb{padding:20px 26px 30px;font-size:16.5px;line-height:1.8;max-width:780px}
+.rft{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 26px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rft label{display:flex;gap:8px;align-items:center;font-weight:600;margin-right:auto}.rft input{width:20px;height:20px;accent-color:var(--c)}
+@media(max-width:820px){#readPage{grid-template-columns:minmax(0,1fr)}.rs{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:none}.rs.open{display:block}
+ .rh{top:55px;padding:12px 16px 0}.rb{padding:16px}.rft{padding:10px 16px}.mtoc{display:inline-flex!important}}
+.mtoc{display:none;font-size:14px;min-height:36px;padding:4px 12px;margin-bottom:6px}
+.rb figure{margin:6px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rb figure.fimg img{display:block;width:100%;height:auto;cursor:zoom-in;background:#fff}
+.rb figure.fsvg{padding:14px 12px 4px;overflow-x:auto}
+.rb figcaption{font-size:13.5px;line-height:1.5;color:var(--mute);padding:8px 12px 10px;border-top:1px solid var(--line)}
+.rb figure.fsvg figcaption{border-top:0;padding:4px 2px 8px}
+.dg{display:block;width:100%;min-width:520px;height:auto;color:var(--ink)}
+.dg .bx{fill:var(--card);stroke:color-mix(in srgb,var(--c) 55%,var(--line));stroke-width:1.5}
+.dg .bx.ac2{fill:color-mix(in srgb,var(--c) 16%,var(--card))}
+.dg .zone{fill:var(--soft);stroke:var(--line)}
+.dg .ln{stroke:currentColor;stroke-width:1.6}.dg line.ac{stroke:var(--c)}.dg line.ac2{stroke:var(--teal)}
+.dg .dash{stroke-dasharray:5 4;fill:none}.dg .ln.mu2{stroke:var(--line)}.dg .ln.ok2{stroke:#2b8a3e}.dg .ln.bad2{stroke:var(--exam);stroke-dasharray:4 4}
+.dg text.mu{fill:var(--mute)}.dg text.ac{fill:var(--c);font-weight:600}.dg text.bad{fill:var(--exam);font-weight:600}.dg text.ok{fill:#2b8a3e;font-weight:600}
+.dg .sm{font-size:13px}.dg .xs{font-size:11.5px}.dg .b{font-weight:600}
+.dg rect.g0{fill:color-mix(in srgb,#6d4bd1 22%,var(--card))}.dg rect.g1{fill:color-mix(in srgb,#d9480f 22%,var(--card))}.dg rect.g2{fill:color-mix(in srgb,#1c64c8 22%,var(--card))}.dg rect.g3{fill:color-mix(in srgb,#2b8a3e 22%,var(--card))}.dg rect.g4{fill:color-mix(in srgb,#c2255c 22%,var(--card))}
+.dg .g0s{stroke:#6d4bd1}.dg .g1s{stroke:#d9480f}.dg .g2s{stroke:#1c64c8}.dg circle.g0{fill:#6d4bd1}.dg circle.g1{fill:#d9480f}.dg circle.g2{fill:#1c64c8}
+#zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+.st{color:#e8a200;font-size:12px;letter-spacing:1px;margin-left:6px;white-space:nowrap}.st i{font-style:normal;color:var(--line)}
+.rl{min-width:0}.leg{font-size:12px;color:var(--mute);padding:0 8px 10px;line-height:1.7}.leg .st{margin-left:0}
+.rimp{font-size:13.5px;color:var(--mute);margin:-2px 0 6px}.rimp .st{margin-left:0;font-size:14px}
+.rb .hs{color:#e8a200}
+.rtabs{align-items:center}.rpct{margin-left:auto;font-size:13px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+.rprog{height:4px;background:var(--line);margin:0 -26px;overflow:hidden}.rprog i{display:block;height:100%;width:0;background:var(--c);transition:width .1s linear}
+@media(max-width:820px){.rprog{margin:0 -16px}}
+.ri .pc{flex:none;margin-left:auto;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ri .pc.full{color:var(--c);font-weight:700}
+.ri .mini{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.ri .mini b{display:block;height:100%;background:var(--c)}
+@media(prefers-reduced-motion:reduce){.rprog i{transition:none}}
+.note{font-size:13px;color:var(--mute);max-width:1360px;margin:16px auto 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(max-width:720px){
+ .cell{min-height:96px;padding:2px}.ev{font-size:11px;padding:2px 3px;border-left-width:3px}.ev .l{display:none}
+ .dn .t{display:none}.dow{font-size:12px}.addhint{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrap tn"><b class="brand">แผนอ่านสอบ</b><div class="seg"><a href="#" id="nCal">ปฏิทิน</a><a href="#read" id="nRead">อ่านเนื้อหา</a></div></div></nav>
+<header class="band" id="calHead"><div class="wrap">
+  <div class="top">
+    <div><h1>ปฏิทินอ่านหนังสือสอบปลายภาค</h1><p class="sub">28 พ.ย. – 9 ธ.ค. 2026 · วันละ 1–2 วิชา · อ่านช่วงละ 1.5–2 ชม. ระหว่าง 15:00 – ตี 1 · คลิกเพื่อแก้ · บันทึกอัตโนมัติ</p></div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="courses" id="courses"></div>
+</div></header>
+
+<main class="band" id="calMain">
+  <div class="tools">
+    <div class="seg"><button id="vMonth">เดือน</button><button id="vWeek">สัปดาห์</button><button id="vTopics">หัวข้อที่ต้องอ่าน</button></div>
+    <span id="wnav" class="row"><button id="prev" aria-label="สัปดาห์ก่อน">‹</button><span class="wk" id="wlabel"></span><button id="next" aria-label="สัปดาห์ถัดไป">›</button></span>
+    <button id="today">วันนี้</button>
+    <span class="sp"></span>
+    <button id="undo">↶ ย้อนกลับ</button>
+    <button id="backup">สำรอง / นำเข้า</button>
+    <button id="reset">รีเซ็ต</button>
+  </div>
+  <div class="panel" id="panel">
+    <p style="margin:0 0 8px">คัดลอกข้อความนี้เก็บไว้เป็นข้อมูลสำรอง หรือวางข้อมูลที่เคยสำรองไว้แล้วกด “นำเข้า” (ใช้ย้ายไปเครื่องอื่นได้)</p>
+    <textarea id="json" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="copy">คัดลอก</button><button id="imp">นำเข้า</button>
+    <label class="btn">นำเข้าจากไฟล์ .json <input type="file" id="file" accept=".json,application/json" hidden></label></div>
+  </div>
+  <div class="panel" id="confirm">
+    <p style="margin:0 0 8px">ลบทุกอย่างที่แก้ไว้ แล้วกลับไปใช้แผนที่แนะนำ?</p>
+    <div class="row"><button class="pri" id="yes">ใช่ รีเซ็ต</button><button id="no">ยกเลิก</button></div>
+  </div>
+  <div class="xs" id="xs"></div>
+  <div class="cal" id="cal"></div>
+  <p class="note">หลักการจัด: อ่านเพื่อทำความเข้าใจ ช่วงละ 1.5–2 ชม. พักคั่นทุกช่วง · ไม่มีช่วงซ้อมทำโจทย์ · ทวนแบบสกิมเบา ๆ เฉพาะวันก่อนสอบ · วันละไม่เกิน 2 วิชา · คืนก่อนสอบเลิกเร็วเพื่อให้นอนพอ · เวลา 00:00–04:59 นับเป็นคืนของวันนั้น · มุมมองเดือนลากช่วงอ่านไปวางวันอื่นได้</p>
+</main>
+
+<dialog id="dlg"><form class="dl" id="frm" method="dialog">
+  <h2 id="dt">แก้ไขช่วงอ่าน</h2>
+  <div id="fs">
+    <label>วิชา<select id="fk"></select></label>
+    <label style="margin-top:10px">หัวข้อที่จะอ่าน<textarea id="ft" placeholder="เช่น บทที่ 3 + ทำแบบฝึกหัด"></textarea></label>
+    <div class="two" style="margin-top:10px"><label>วันที่<select id="fd"></select></label><span></span></div>
+    <div class="two" style="margin-top:10px"><label>เริ่ม<input type="time" id="fs1"></label><label>จบ<input type="time" id="fe"></label></div>
+    <label class="ckl" style="margin-top:10px"><input type="checkbox" id="fdone"> อ่านเสร็จแล้ว</label>
+  </div>
+  <div id="fx" hidden>
+    <p id="fxname" style="margin:0;font-weight:600"></p>
+    <div class="two" style="margin-top:10px"><label>ห้องสอบ<input id="fr"></label><label>ที่นั่ง<input id="fseat"></label></div>
+  </div>
+  <div class="acts"><button class="pri" id="ok" value="ok">บันทึก</button><button id="cancel" value="cancel">ยกเลิก</button><span class="sp"></span><button class="danger" id="del" type="button">ลบ</button></div>
+</form></dialog>
+<section id="readPage" hidden>
+  <aside class="rs" id="rside"></aside>
+  <article class="ra"><div class="rh" id="rhd"><button class="mtoc" id="mtoc">☰ เลือกหัวข้อ</button><div class="rc" id="rcourse"></div><h1 id="rtitle"></h1><div class="rimp" id="rimp"></div><div class="rf" id="rfile"></div>
+    <div class="rtabs"><button id="tSum">โหมดสรุป</button><button id="tFull">อ่านแบบเต็ม</button><span class="rpct" id="rpct">0%</span></div><div class="rprog"><i id="rbar"></i></div></div>
+    <div class="rb" id="rbody"></div>
+    <div class="rft"><label><input type="checkbox" id="rdone"> อ่านหัวข้อนี้จบแล้ว</label><button id="rprev">‹ ก่อนหน้า</button><button id="rnext">ถัดไป ›</button></div></article>
+</section>
+<div id="zoom"><img alt=""></div>
+<div class="toast" id="toast"></div>
+
+<script src="content-232.js"></script>
+<script src="content-211.js"></script>
+<script src="content-241.js"></script>
+<script src="diagrams.js"></script>
+<script>
+{
+const C={
+ '232':{n:'ITDS232 Computer Network Lab',s:'Net Lab',c:'#0e7c86'},
+ '211':{n:'ITDS211 Comp Arch & OS',s:'Arch & OS',c:'#6d4bd1'},
+ '241':{n:'ITDS241 Web Tech & Apps',s:'Web Tech',c:'#d9480f'},
+ '212':{n:'ITDS212 Computer System Lab',s:'Sys Lab',c:'#c2255c'},
+ '261':{n:'ITDS261 Intro to Software Eng.',s:'SE',c:'#2b8a3e'},
+ '231':{n:'ITDS231 Computer Networks',s:'Networks',c:'#1c64c8'},
+ 'rest':{n:'พัก / อื่น ๆ',s:'พัก',c:'#868e96'}};
+const EX=[
+ {d:'2026-11-30',s:'17:30',e:'18:30',k:'232'},{d:'2026-12-02',s:'12:30',e:'14:00',k:'211'},
+ {d:'2026-12-03',s:'12:30',e:'14:00',k:'241'},{d:'2026-12-04',s:'15:00',e:'16:30',k:'212'},
+ {d:'2026-12-08',s:'12:30',e:'14:30',k:'261'},{d:'2026-12-09',s:'12:30',e:'14:30',k:'231'}];
+const P={
+'2026-11-28':[['15:00','17:00','232','Lab 9–10 อ่านทำความเข้าใจ: IPv4 header ใน Wireshark, Basic router config (แต่ละคำสั่งทำอะไร ทำไม)'],['17:30','19:00','232','Lab 11–12: Default gateway, Ping & Traceroute'],['20:30','22:30','211','OS#1 Introduction + OS#2 Processes'],['23:00','00:30','211','OS#3 Process Scheduling (เข้าใจหลักของแต่ละอัลกอริทึม)']],
+'2026-11-29':[['15:00','17:00','232','Lab 13–15: TCP/UDP, Secure passwords & SSH, Secure network devices'],['18:30','20:30','211','OS#4 Memory Management'],['21:00','23:00','211','OS#5 File Systems'],['23:30','00:30','232','สกิมทวน Lab 9–15 เบา ๆ (พรุ่งนี้สอบ)']],
+'2026-11-30':[['19:30','21:30','211','OS#6 Disk and I/O Management'],['22:00','00:00','211','OS#7 Synchronization and Deadlocks']],
+'2026-12-01':[['15:00','16:00','211','ปริ้นสไลด์ OS#1–7 + การบ้าน แล้วติดแท็บ (open book เฉพาะกระดาษ)'],['16:30','18:30','241','L9–10 Introduction to Node.js Part 1–2'],['20:00','21:30','211','สกิมทวน OS#1–7 เบา ๆ แล้วนอน (พรุ่งนี้สอบ 12:30)']],
+'2026-12-02':[['15:30','17:30','241','L11 Node.js Part 3 (SQL) + L12 Web Service'],['18:30','20:30','241','L13 Web Service with Node.js + L14 Trends in Web Framework'],['21:30','22:30','241','สกิม L1–8 คร่าว ๆ: HTML, CSS, JavaScript'],['23:00','00:00','241','สกิมทวน L9–14 เบา ๆ แล้วนอน (พรุ่งนี้สอบ 12:30)']],
+'2026-12-03':[['15:30','17:30','212','Lecture 8–9: Process & Memory, Environment Variables'],['18:30','20:30','212','Lecture 10–11: Shell Scripts, Process & Thread'],['21:00','22:30','212','Lecture 12–13: Apache, Linux System Admin'],['23:00','00:30','212','Lecture 14–15: Windows System Admin, System Monitoring แล้วนอน']],
+'2026-12-04':[['17:00','20:00','rest','พัก สอบช่วงแรกจบแล้ว'],['20:00','22:00','261','L8 UI Design + L9 Design Architecture & Methodology']],
+'2026-12-05':[['15:00','17:00','261','L10 Implementation & Code Review + L11 Version Control'],['18:00','20:00','261','L12–13 Testing (Unit / Integration / System)'],['21:00','23:00','231','Network Layer: IP addressing (IPv4, subnetting, DHCP, NAT, IPv6)'],['23:30','01:00','231','Network Layer: Router & forwarding']],
+'2026-12-06':[['15:00','17:00','261','L14 Agentic Software Engineering'],['18:00','20:00','261','Detailed DFD: ทำความเข้าใจจาก L6–7 Flow Modeling'],['21:00','23:00','231','Network Layer: Routing (algorithm, protocol, ICMP)'],['23:30','01:00','231','Transport Layer: UDP + Reliable data transfer']],
+'2026-12-07':[['15:00','17:00','261','ECP & BVA: ทำความเข้าใจหลักการ'],['18:00','19:30','261','Path analysis'],['20:30','22:00','261','สกิมทวนตามสไลด์ L15 Final Recap + ทำ A4 1 แผ่น แล้วนอน (พรุ่งนี้สอบ 12:30)']],
+'2026-12-08':[['15:30','17:30','231','Transport Layer: TCP (handshake, flow & congestion control)'],['18:30','20:00','231','5G Technology + Internet service over satellite'],['21:00','22:30','231','สกิมทวน + เขียนโน้ต A4 2 แผ่นหน้า-หลัง แล้วนอน (พรุ่งนี้สอบ 12:30)']]};
+const INFO=[
+ ['232','สอบ 30 พ.ย. 17:30–18:30 · 100 คะแนน','ส่วนที่ 1 ทำใน Packet Tracer 70 คะแนน (แคป % ที่ได้ใส่ระบบ Finex) · ส่วนที่ 2 เขียนตอบในกระดาษ 30 คะแนน','ยังไม่ประกาศขอบเขต: กลางภาคออก Network Commands, Wireshark, Packet Tracer (Lab 1–7) ปลายภาคน่าจะเน้น Lab 9–15'],
+ ['211','สอบ 2 ธ.ค. 12:30–14:00 · Open book (OS)','นำเอกสารกระดาษเข้าได้ไม่จำกัด: สไลด์ทุกครั้ง การบ้าน โน้ตที่ทำเอง หนังสือ OS ไทย/อังกฤษ dictionary เป็นเล่ม · ห้ามมือถือ iPad แท็บเล็ต · ไม่ต้องใช้เครื่องคิดเลข','เนื้อหาฝั่ง OS มี OS#1–7: Intro, Processes, Scheduling, Memory, File Systems, Disk & I/O, Sync & Deadlocks'],
+ ['241','สอบ 3 ธ.ค. 12:30–14:00','ข้อสอบชอยส์ 70 ข้อ 90 นาที (เฉลี่ยข้อละ ~1.3 นาที) · สอบในห้องปฏิบัติการ (Finex) · เอากระดาษ A4 เข้าได้ 1 แผ่น (เขียนชื่อ+รหัสลงไป และต้องคืนก่อนออกห้อง) · ห้ามพจนานุกรม โน้ต หนังสือ แอปอื่น (ประกาศ 2 ธ.ค.)','วิชานี้ไม่มีสอบกลางภาค → น่าจะออกทั้งเทอม L1–14: HTML, CSS, JavaScript, Node.js, Web Service, Framework · Quiz 1–5 แบ่งตามบทเหมาะใช้ทบทวน'],
+ ['212','สอบ 4 ธ.ค. 15:00–16:30','สอบ Lab ปลายภาคไปแล้วเมื่อ 24 พ.ย. (Q1 20 + Q2 20 + Q3 40) · ยังไม่มีประกาศรูปแบบการสอบวันที่ 4 ธ.ค.','กลางภาคออก Lecture/Lab สัปดาห์ 1–7 → ปลายภาคน่าจะเป็น Lecture 8–15 · กลางภาคใช้สไลด์ใน Finex ได้ ห้าม cheat sheet (ปลายภาคยังไม่ประกาศ)'],
+ ['261','สอบ 8 ธ.ค. 12:30–14:30 · Final 40%','Part 1 (15 คะแนน) ทฤษฎี L8–14 · Part 2 (25 คะแนน) Detailed DFD, ECP & BVA, Path analysis','นำกระดาษ A4 เข้าได้ 1 แผ่น (เขียนชื่อ+รหัส ส่งคืนก่อนออก) · เตรียมเครื่องเขียนมาเองสำหรับ Part 2 ไม่มีให้ยืม'],
+ ['231','สอบ 9 ธ.ค. 12:30–14:30 · Finex 50 ข้อ','Network Layer 22 ข้อ · Transport Layer 22 ข้อ · 5G และดาวเทียม 6 ข้อ','นำโน้ต A4 ได้ 2 แผ่น หน้า-หลัง (เขียนชื่อ รหัส section มุมขวา ส่งคืนหลังสอบ) · ใช้เครื่องคิดเลขบนคอมได้']];
+const T={
+'232':[
+ {h:'Lab 9 · Wireshark Lab: IP',s:'IPv4 header (TTL, protocol, fragmentation) · อ่าน trace ใน Wireshark'},
+ {h:'Lab 10 · Basic Router Configuration (PT 14.3.5)',s:'hostname, enable secret, ตั้ง IP ที่ interface, no shutdown, show ip interface brief · routing concept · Troubleshooting challenges'},
+ {h:'Lab 11 · Troubleshoot Default Gateway Issues (PT 10.3.5)',s:'ตั้ง default gateway ที่ PC และ switch · หาสาเหตุที่ต่อข้ามวงไม่ได้'},
+ {h:'Lab 12 · Ping & Traceroute (PT 13.2.7)',s:'ping, tracert/traceroute · อ่านผลเพื่อหาจุดที่เชื่อมต่อไม่ได้'},
+ {h:'Lab 13 · TCP and UDP Communications (PT 14.8.1)',s:'Simulation mode · port number · TCP handshake เทียบ UDP'},
+ {h:'Lab 14 · Configure Secure Passwords and SSH (PT 16.4.6)',s:'enable secret, service password-encryption, username/password, ip domain-name, crypto key generate rsa, line vty + transport input ssh'},
+ {h:'Lab 15 · Secure Network Devices (PT 16.5.1)',s:'security passwords min-length, login block-for, banner motd, ปิด service ที่ไม่ใช้'}],
+'211':[
+ {h:'ควิซฝึก OS (วิเคราะห์ Quiz for Testing #1–5)',s:'เฉลยควิซฝึกทุกข้อ + ภาพที่แคป + ถ้าออกเขียนจะถามยังไง'},
+ {h:'แนวข้อสอบ OS (วิเคราะห์จากการบ้าน)',s:'ข้อเขียน open book · โจทย์น่าจะคล้ายการบ้าน 1–5 · มีวิธีทำและเฉลย'},
+ {h:'OS#1 · Introduction',s:'หน้าที่ของ OS, kernel, system call, interrupt'},
+ {h:'OS#2 · Processes',s:'process state, PCB, context switch, การสร้าง process, IPC'},
+ {h:'OS#3 · Process Scheduling',s:'FCFS, SJF/SRTF, Priority, Round Robin · วาด Gantt chart คำนวณ waiting / turnaround time'},
+ {h:'OS#4 · Memory Management',s:'contiguous allocation, paging, page table/TLB, virtual memory, page replacement (FIFO, LRU, Optimal)'},
+ {h:'OS#5 · File Systems',s:'file & directory, allocation (contiguous / linked / indexed), free-space management'},
+ {h:'OS#6 · Disk and I/O Management',s:'disk scheduling (FCFS, SSTF, SCAN, C-SCAN, LOOK) · polling / interrupt / DMA'},
+ {h:'OS#7 · Synchronization and Deadlocks',s:'race condition, critical section, mutex/semaphore · เงื่อนไข deadlock, Banker’s algorithm'},
+ {h:'Homework #1–5',s:'สอนทีละชุด: อยู่บทไหน ทำยังไง พร้อมรูป'}],
+'241':[
+ {h:'ฝึกอ่านโค้ด · 49 ข้อ (ทั้งเทอม)',s:'แบบทดสอบ กดตอบแล้วเห็นเฉลยทันที'},
+ {h:'L9 · Introduction to Node.js Part 1',s:'Node.js runtime, npm, module'},
+ {h:'L10 · Introduction to Node.js Part 2',s:'Express, Router, static files, form GET/POST'},
+ {h:'L11 · Introduction to Node.js Part 3',s:'.env, cookie, session, MySQL (tinycollege)'},
+ {h:'L12 · Web Service',s:'tier, HTTP, XML/JSON, storage, REST, XHR/fetch'},
+ {h:'L13 · Web Service with Node.js',s:'CRUD service, Postman, CORS, JWT, Axios'},
+ {h:'L14 · Trends in Web Application Framework',s:'Introduction to React: Virtual DOM, JSX, component, state, event, form'},
+ {g:'วิชานี้ไม่มีสอบกลางภาค เผื่อออกบทต้นเทอมด้วย'},
+ {h:'L1–8 · HTML/HTML5, CSS, Web Design, JavaScript',s:'HTML, form, CSS selector/specificity, flex, media query, JS scope/loop, DOM, ES แต่ละเวอร์ชัน'}],
+'212':[
+ {h:'Lecture/Lab 8 · Process and Memory',s:'ps, top, kill, free, nice'},
+ {h:'Lecture/Lab 9 · Environment Variables',s:'env, export, PATH, .bashrc'},
+ {h:'Lecture/Lab 10 · Shell Scripts',s:'ตัวแปร, if, loop, argument, chmod +x'},
+ {h:'Lecture/Lab 11 · Process and Thread',s:'process เทียบ thread, งาน background (&, jobs, fg, bg)'},
+ {h:'Lecture/Lab 12 · Apache Web Installation',s:'ติดตั้ง apache2, systemctl, /var/www/html, ไฟล์ config'},
+ {h:'Lecture/Lab 13 · Linux System Admin',s:'จัดการ service, package, log, ssh'},
+ {h:'Lecture/Lab 14 · Windows System Admin',s:'user/group, service, PowerShell เบื้องต้น'},
+ {h:'Lecture/Lab 15 · System Monitoring',s:'top, df, log, Nagios'}],
+'261':[
+ {g:'Part 1 · 15 คะแนน'},
+ {h:'L8 · User Interface Design',s:'UI design process, Golden rules (Theo Mandel), UI prototype'},
+ {h:'L9 · Design Architecture and Methodology',s:''},
+ {h:'L10 · Implementation & Code Review',s:''},
+ {h:'L11 · Version Control System',s:'ใช้ Git Cheat Sheet ช่วยทวน'},
+ {h:'L12–13 · Testing (Unit / Integration / System)',s:'มี Test Case Template ประกอบ'},
+ {h:'L14 · Agentic Software Engineering',s:''},
+ {g:'Part 2 · 25 คะแนน (ลงมือทำโจทย์)'},
+ {h:'Detailed DFD',s:'ทวน L6–7 Flow Modeling + Exercise 3 Zoo Ticketing System'},
+ {h:'ECP and BVA',s:'Equivalence Class Partitioning และ Boundary Value Analysis'},
+ {h:'Path analysis',s:''},
+ {h:'สไลด์ L15 Final Recap (57 หน้า)',s:'ใช้เป็นแกนทบทวน'}],
+'231':[
+ {g:'Network Layer · 22 ข้อ (สไลด์ Chapter 4 และ 5)'},
+ {h:'IP addressing',s:'IPv4, subnetting / CIDR, DHCP, NAT, IPv6'},
+ {h:'Router & forwarding',s:'การทำงานของ router, forwarding table'},
+ {h:'Routing',s:'routing algorithm (link state / distance vector), routing protocol, ICMP'},
+ {g:'Transport Layer · 22 ข้อ (สไลด์ Chapter 6)'},
+ {h:'UDP และ multiplexing',s:'port number, UDP segment'},
+ {h:'Reliable data transfer',s:'หลักการส่งข้อมูลแบบเชื่อถือได้'},
+ {h:'TCP',s:'segment, 3-way handshake, flow control, congestion control'},
+ {g:'5G และดาวเทียม · 6 ข้อ'},
+ {h:'5G Technology',s:'Lecture 13–14'},
+ {h:'Internet service over satellite',s:'Lecture 15'}]};
+// topic → [days it is planned, days it is reviewed]
+const N=s=>'2026-'+s;
+const TD={
+'232':{'Lab 9':[['11-28'],['11-29']],'Lab 10':[['11-28'],['11-29']],'Lab 11':[['11-28'],['11-29']],'Lab 12':[['11-28'],['11-29']],'Lab 13':[['11-29'],[]],'Lab 14':[['11-29'],[]],'Lab 15':[['11-29'],[]]},
+'211':{'ควิซฝึก':[['12-01'],['12-02']],'แนวข้อสอบ':[['12-01'],[]],'OS#1':[['11-28'],['12-01']],'OS#2':[['11-28'],['12-01']],'OS#3':[['11-28'],['12-01']],'OS#4':[['11-29'],['12-01']],'OS#5':[['11-29'],['12-01']],'OS#6':[['11-30'],['12-01']],'OS#7':[['11-30'],['12-01']],'Homework':[['12-01'],[]]},
+'241':{'ฝึกอ่านโค้ด':[['12-02'],['12-03']],'L9':[['12-01'],['12-02']],'L10':[['12-01'],['12-02']],'L11':[['12-02'],[]],'L12':[['12-02'],[]],'L13':[['12-02'],[]],'L14':[['12-02'],[]],'L1–8':[['12-02'],[]]},
+'212':{'Lecture/Lab 8':[['12-03'],[]],'Lecture/Lab 9':[['12-03'],[]],'Lecture/Lab 10':[['12-03'],[]],'Lecture/Lab 11':[['12-03'],[]],'Lecture/Lab 12':[['12-03'],[]],'Lecture/Lab 13':[['12-03'],[]],'Lecture/Lab 14':[['12-03'],[]],'Lecture/Lab 15':[['12-03'],[]]},
+'261':{'L8':[['12-04'],['12-07']],'L9':[['12-04'],['12-07']],'L10':[['12-05'],['12-07']],'L11':[['12-05'],['12-07']],'L12–13':[['12-05'],['12-07']],'L14':[['12-06'],['12-07']],'Detailed DFD':[['12-06'],['12-07']],'ECP and BVA':[['12-07'],[]],'Path analysis':[['12-07'],[]],'สไลด์ L15':[['12-07'],[]]},
+'231':{'IP addressing':[['12-05'],['12-08']],'Router':[['12-05'],['12-08']],'Routing':[['12-06'],['12-08']],'UDP':[['12-06'],['12-08']],'Reliable':[['12-06'],['12-08']],'TCP':[['12-08'],[]],'5G':[['12-08'],[]],'Internet service':[['12-08'],[]]}};
+const tdays=(k,head)=>{const m=TD[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x+'·')||head.startsWith(x));return key?{d:m[key][0].map(N),r:m[key][1].map(N)}:{d:[],r:[]}};
+
+const CT=window.CONTENT||{};
+const cKey=(k,head)=>{const m=CT[k];if(!m)return null;return Object.keys(m).find(x=>head===x||head.startsWith(x+' '))||null};
+const cFor=(k,head)=>{const key=cKey(k,head);return key?CT[k][key]:null};
+const IMP={
+'232':{'Lab 9':[1,'Wireshark ออกไปแล้วตอนมิดเทอม ปลายภาคเน้น Packet Tracer'],'Lab 10':[3,'Packet Tracer 70 คะแนน: ตั้งค่า router คือพื้นฐานของทุกข้อ + troubleshooting ใช้กับข้อเขียน'],'Lab 11':[2,'ต้องตั้ง default gateway ให้ถูกทุกครั้ง'],'Lab 12':[2,'วิธีหาจุดเสียด้วย ping/tracert'],'Lab 13':[2,'TCP vs UDP มีโอกาสออกข้อเขียน 30 คะแนน'],'Lab 14':[3,'ตั้งรหัสผ่าน + SSH ครบชุด น่าจะอยู่ในข้อปฏิบัติ'],'Lab 15':[3,'หน้าตาเหมือนข้อสอบ: ให้ requirement แล้วตั้งค่าเอง']},
+'211':{'Homework':[3,'สอนการบ้านทีละชุด มีรูปโจทย์และรูปวิธีทำ'],'ควิซฝึก':[3,'แนวเดียวกับข้อสอบที่สุด · อ่านเป็นอย่างแรก'],'แนวข้อสอบ':[3,'สรุปแนวข้อสอบจากการบ้าน 1–5 อ่านก่อนบทอื่น'],'OS#1':[1,'บทนำ ออกน้อย เปิดหนังสือตอบได้'],'OS#2':[2,'fork/exec อ่านโค้ด (HW1) + สถานะ process'],'OS#3':[3,'HW2: Gantt chart + turnaround/waiting ออกแน่'],'OS#4':[3,'HW3: แปลง address + page replacement ออกแน่'],'OS#5':[3,'HW4: คำนวณ FAT + i-node'],'OS#6':[3,'HW5: disk arm + bitmap/linked list'],'OS#7':[2,'ไม่มีการบ้าน แต่ Banker/deadlock น่าจะออกข้อเขียน']},
+'241':{'ฝึกอ่านโค้ด':[3,'โจทย์อ่านโค้ดครอบคลุมทุกบท ทำก่อนสอบ'],'L9':[3,'พื้นฐาน Node.js, module, fs async/sync, http server · Quiz 3'],'L10':[3,'Express, Router, static, form GET/POST (req.query vs req.body) · Quiz 3'],'L11':[3,'.env, cookie vs session, mysql2 · Quiz 3'],'L12':[3,'HTTP, JSON, cookie vs LocalStorage, REST 6 ข้อ, fetch/XHR · Quiz 4'],'L13':[3,'CRUD↔HTTP method, CORS, JWT, Axios · Quiz 4'],'L14':[2,'React: Virtual DOM, JSX, props/state, lifecycle · Quiz 5'],'L1–8':[2,'พื้นฐาน ไม่ยาก แต่มีจุดหลอก: specificity, cascading, var/let, ==/===, DOM, ES เวอร์ชัน']},
+'212':{'Lecture/Lab 8':[2,''],'Lecture/Lab 9':[2,''],'Lecture/Lab 10':[3,'shell script เขียน/อ่านเป็นโจทย์ได้ง่าย'],'Lecture/Lab 11':[2,''],'Lecture/Lab 12':[2,''],'Lecture/Lab 13':[2,''],'Lecture/Lab 14':[1,''],'Lecture/Lab 15':[2,'']},
+'261':{'L8':[2,'Part 1 (15 คะแนน)'],'L9':[2,'Part 1'],'L10':[2,'Part 1'],'L11':[2,'Part 1'],'L12–13':[3,'Part 1 + พื้นฐานของ ECP/BVA ใน Part 2'],'L14':[2,'Part 1'],'Detailed DFD':[3,'Part 2 (25 คะแนน) ลงมือทำ'],'ECP and BVA':[3,'Part 2 ลงมือทำ'],'Path analysis':[3,'Part 2 ลงมือทำ'],'สไลด์ L15':[3,'สไลด์สรุปไฟนอลของอาจารย์']},
+'231':{'IP addressing':[3,'Network Layer 22 ข้อ'],'Router':[3,'Network Layer'],'Routing':[3,'Network Layer'],'UDP':[3,'Transport Layer 22 ข้อ'],'Reliable':[3,'Transport Layer'],'TCP':[3,'Transport Layer'],'5G':[1,'ออก 6 ข้อรวมกับดาวเทียม'],'Internet service':[1,'ออก 6 ข้อรวมกับ 5G']}};
+const impFor=(k,head)=>{const m=IMP[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x));return key?m[key]:null};
+const stars=(n,cls='st')=>n?`<span class="${cls}" title="${['','อ่านผ่าน ๆ','ควรอ่าน','สำคัญมาก'][n]}">${'★'.repeat(n)}${'<i>★</i>'.repeat(3-n)}</span>`:'';
+// the "study day": before 05:00, still count as the previous day if a late block from it is running
+const studyDay=()=>{const n=new Date(),t=ymd(n);if(n.getHours()>=5)return t;const p=new Date(n);p.setDate(p.getDate()-1);const y=ymd(p),nm=n.getHours()*60+n.getMinutes()+1440;return (st.days[y]||[]).some(s=>kM(s.e)>=nm)?y:t};
+let selDay=null,onlyDay=false;
+const START='2026-11-28',END='2026-12-09';
+const TH=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],THF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const KEY='study-plan-itds-2026-v5';
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const D=s=>new Date(s+'T00:00:00');
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)};
+const toM=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const kM=t=>{const m=toM(t);return m<300?m+1440:m};
+const mins=(s,e)=>Math.max(0,kM(e)-kM(s));
+const pad=n=>String(n).padStart(2,'0');
+// grid: Sunday 22 Nov → Saturday 12 Dec (3 weeks)
+const G0='2026-11-22',GRID=Array.from({length:21},(_,i)=>add(G0,i));
+const inRange=d=>d>=START&&d<=END;
+const fresh=()=>({v:4,tdone:{},view:'month',week:0,rooms:{},days:Object.fromEntries(Object.entries(P).map(([d,a])=>[d,a.map(([s,e,k,t])=>({id:uid(),s,e,k,t,done:false}))]))});
+let st,hist=[];
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.days)st=fresh();
+st.rooms=st.rooms||{};st.view=st.view||'month';
+if(st.week==null){const i=GRID.indexOf(ymd(new Date()));st.week=i<0?0:Math.floor(i/7)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1700)};
+const items=d=>[...(st.days[d]||[]).map(s=>({...s,d,type:'s'})),...EX.filter(x=>x.d===d).map(x=>({...x,type:'e'}))].sort((a,b)=>kM(a.s)-kM(b.s));
+const dayLabel=d=>{const x=D(d);return `${THF[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()]}`};
+
+function month(){
+  const today=ymd(new Date());
+  return `<div class="dow">${TH.map(t=>`<div>${t}</div>`).join('')}</div><div class="month">${GRID.map(d=>{
+    const x=D(d),its=items(d),tot=(st.days[d]||[]).filter(s=>s.k!=='rest').reduce((a,s)=>a+mins(s.s,s.e),0);
+    const num=x.getDate()===1||d===G0?`${x.getDate()} ${MO[x.getMonth()]}`:x.getDate();
+    const hx=EX.some(x=>x.d===d);
+    return `<div class="cell${inRange(d)?'':' out'}${d<today?' past':''}${d===today?' today':''}${hx?' hasexam':''}" data-day="${d}">
+      <div class="dn"><span><span class="${d===today?'today-n':''}">${num}</span>${hx?'<span class="xb">● สอบ</span>':''}</span>${tot?`<span class="t">${(tot/60).toFixed(1)} ชม.</span>`:''}</div>
+      ${its.map(it=>it.type==='e'
+        ?`<div class="ev exam" data-exam="${it.k}" title="สอบ ${esc(C[it.k].n)}"><span class="h">${it.s}–${it.e}</span><span class="l">สอบ ${esc(C[it.k].n)}</span></div>`
+        :`<div class="ev${it.done?' done':''}" draggable="true" style="--c:${C[it.k]?.c||'#888'}" data-id="${it.id}" data-d="${d}" title="${esc(it.s+'–'+it.e+' '+(C[it.k]?.n||'')+'\n'+it.t)}"><span class="h">${it.s}</span><span class="l">${esc(C[it.k]?.s)} · ${esc(it.t)}</span></div>`).join('')}
+      <div class="addhint">+ เพิ่ม</div></div>`}).join('')}</div>`;
+}
+const H0=12,H1=27,HH=50;
+function week(){
+  const days=GRID.slice(st.week*7,st.week*7+7),now=new Date(),nd0=new Date(now);if(now.getHours()<3)nd0.setDate(nd0.getDate()-1);const today=ymd(new Date()),nowDay=ymd(nd0),nowM=now.getHours()*60+now.getMinutes(),nowK=nowM<300?nowM+1440:nowM;
+  const top=t=>(kM(t)-H0*60)/60*HH;
+  return `<div class="wscroll"><div class="week" style="--hh:${HH}px">
+    <div class="wh"></div>${days.map(d=>{const x=D(d);return `<div class="wh${d===today?' today':''}${EX.some(x=>x.d===d)?' ex':''}">${TH[x.getDay()]} ${x.getDate()}<small>${MO[x.getMonth()]}</small></div>`}).join('')}
+    <div class="hours" style="height:${(H1-H0)*HH}px">${Array.from({length:H1-H0},(_,i)=>i?`<div style="top:${i*HH}px">${pad((H0+i)%24)}:00</div>`:'').join('')}</div>
+    ${days.map(d=>`<div class="col${inRange(d)?'':' out'}" data-day="${d}" style="height:${(H1-H0)*HH}px">
+      ${items(d).map(it=>{const t=Math.max(0,top(it.s)),h=Math.max(22,top(it.e)-top(it.s)-2);
+        return it.type==='e'
+        ?`<div class="blk exam" data-exam="${it.k}" style="top:${t}px;height:${h}px"><b>${it.s}–${it.e}</b><br>สอบ ${esc(C[it.k].n)}</div>`
+        :`<div class="blk${it.done?' done':''}" style="--c:${C[it.k]?.c||'#888'};top:${t}px;height:${h}px" data-id="${it.id}" data-d="${d}"><b>${it.s}–${it.e} ${esc(C[it.k]?.s)}</b><br><span>${esc(it.t)}</span></div>`}).join('')}
+      ${d===nowDay&&nowK>=H0*60&&nowK<=H1*60?`<div class="now" style="top:${(nowK-H0*60)/60*HH}px"></div>`:''}
+    </div>`).join('')}
+  </div></div>`;
+}
+function topicsView(){
+  st.tdone=st.tdone||{};
+  const order0=['232','211','241','212','261','231'];
+  const sd=selDay||studyDay(),dl=x=>{const q=D(x);return `${TH[q.getDay()]} ${q.getDate()} ${MO[q.getMonth()]}`};
+  let nToday=0,nRev=0;for(const k of order0)for(const x of T[k])if(x.h){const t=tdays(k,x.h);if(t.d.includes(sd))nToday++;else if(t.r.includes(sd))nRev++}
+  const order=onlyDay?order0.filter(k=>T[k].some(x=>x.h&&(()=>{const t=tdays(k,x.h);return t.d.includes(sd)||t.r.includes(sd)})())):order0;
+  const opts=GRID.filter(inRange).map(d=>`<option value="${d}"${d===sd?' selected':''}>${d===studyDay()?'วันนี้ · ':''}${dayLabel(d)}</option>`).join('');
+  const bar=`<div class="today-bar"><div><b>${sd===studyDay()?'วันนี้':'วัน'}${esc(dayLabel(sd).replace(/^/,' '))}</b><span>${nToday?`ต้องอ่าน ${nToday} หัวข้อ`:'ไม่มีหัวข้อใหม่'}${nRev?` · ทวน ${nRev} หัวข้อ`:''}</span></div>
+    <div class="row"><label class="sel">ดูของวัน <select id="tdSel">${opts}</select></label><button id="tdOnly" class="${onlyDay?'pri':''}">${onlyDay?'แสดงทุกวิชา':'เฉพาะวิชาของวันนี้'}</button></div></div>`;
+  return `${bar}<div class="tph"><h2>หัวข้อที่ต้องอ่าน ตั้งแต่หลังมิดเทอมถึงไฟนอล</h2><small>เรียงตามวันสอบ · หัวข้อหลักมาจาก MyCourses (ดูเมื่อ 28 พ.ย.) · หัวข้อย่อยสีเทาเป็นเนื้อหาทั่วไปของเรื่องนั้น ควรเทียบกับสไลด์อีกที · ติ๊กได้เมื่ออ่านจบ</small></div>
+  <div class="tps">${order.map(k=>{const inf=INFO.find(x=>x[0]===k),L=T[k],items=L.filter(x=>x.h),dn=items.filter((x,i)=>st.tdone[k+':'+x.h]).length;
+    return `<div class="tc" style="--c:${C[k].c}"><h3>${esc(C[k].n)}</h3><div class="w">${esc(inf[1])}</div><p class="fm">${esc(inf[2])}</p><p class="nt">${esc(inf[3])}</p>
+    <div class="pg">อ่านแล้ว ${dn}/${items.length}<div class="bar"><i style="width:${items.length?dn/items.length*100:0}%"></i></div></div>
+    ${L.filter(x=>!onlyDay||x.g||(()=>{const t=tdays(k,x.h);return t.d.includes(sd)||t.r.includes(sd)})()).map(x=>{if(x.g)return onlyDay?'':`<div class="tg">${esc(x.g)}</div>`;const t=tdays(k,x.h),isT=t.d.includes(sd),isR=!isT&&t.r.includes(sd);
+      return `<label class="ti${st.tdone[k+':'+x.h]?' ok':''}${isT?' hl':''}${isR?' rv':''}"><input type="checkbox" data-t="${esc(k+':'+x.h)}"${st.tdone[k+':'+x.h]?' checked':''}><b>${esc(x.h)} ${stars((impFor(k,x.h)||[0])[0])}${isT?' <em>อ่านวันนี้</em>':''}${isR?' <em class="r">ทวนวันนี้</em>':''}</b>${x.s?`<span>${esc(x.s)}</span>`:''}${cFor(k,x.h)?`<button class="rd" data-rk="${k}" data-rh="${esc(x.h)}">อ่านเนื้อหา →</button>`:''}${t.d.length?`<span class="pl">แผน: ${t.d.map(dl).join(', ')}${t.r.length?` · ทวน ${t.r.map(dl).join(', ')}`:''}</span>`:''}</label>`}).join('')}</div>`}).join('')}</div>`;
+}
+function render(){
+  {const now=new Date();let nx=null;$('xs').innerHTML=EX.map(x=>{const at=new Date(`${x.d}T${x.s}:00+07:00`),en=new Date(`${x.d}T${x.e}:00+07:00`),done=en<now,isN=!done&&!nx;if(isN)nx=x;const dd=Math.ceil((D(x.d)-D(ymd(now)))/864e5),q=D(x.d);
+    const lab=done?'สอบแล้ว':dd<=0?'วันนี้':dd===1?'พรุ่งนี้':`อีก ${dd} วัน`;
+    return `<div class="xc${isN?' next':''}${done?' done':''}" style="--c:${C[x.k].c}" data-exam="${x.k}"><span class="xl">${lab}</span><div class="xd">${TH[q.getDay()]} ${q.getDate()} ${MO[q.getMonth()]}</div><div class="xn">${esc(C[x.k].s)}</div><div class="xt">${x.s}–${x.e}</div></div>`}).join('')}
+  $('cal').classList.toggle('tp',st.view==='topics');
+  $('cal').innerHTML=st.view==='month'?month():st.view==='week'?week():topicsView();
+  $('vMonth').classList.toggle('on',st.view==='month');$('vWeek').classList.toggle('on',st.view==='week');$('vTopics').classList.toggle('on',st.view==='topics');
+  $('wnav').style.display=st.view==='week'?'':'none';
+  const a=D(GRID[st.week*7]),b=D(GRID[st.week*7+6]);
+  $('wlabel').textContent=`${a.getDate()} ${MO[a.getMonth()]} – ${b.getDate()} ${MO[b.getMonth()]}`;
+  stats();
+}
+function stats(){
+  $('courses').innerHTML=Object.entries(C).filter(([k])=>k!=='rest').map(([k,v])=>{
+    let t=0,dn=0;for(const d in st.days)for(const s of st.days[d])if(s.k===k){const m=mins(s.s,s.e);t+=m;if(s.done)dn+=m}
+    const ex=EX.find(x=>x.k===k),dt=D(ex.d);
+    return `<div class="co" style="--c:${v.c}"><div class="n">${esc(v.n)}</div><div class="m">สอบ ${dt.getDate()} ${MO[dt.getMonth()]} ${ex.s} · อ่านแล้ว ${(dn/60).toFixed(1)}/${(t/60).toFixed(1)} ชม.</div><div class="bar"><i style="width:${t?dn/t*100:0}%"></i></div></div>`}).join('');
+}
+function tick(){
+  const now=new Date(),nx=EX.map(x=>({...x,at:new Date(`${x.d}T${x.s}:00+07:00`)})).find(x=>x.at>now);
+  if(!nx){$('count').innerHTML='<small>สอบครบทุกวิชาแล้ว</small><b>เก่งมาก!</b>';return}
+  const ms=nx.at-now,d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+  $('count').innerHTML=`<small>สอบถัดไป · ${esc(C[nx.k].n)}</small><b>${d?d+' วัน ':''}${h} ชม. ${m} นาที</b>`;
+}
+// dialog
+const dlg=$('dlg');let cur=null;
+$('fk').innerHTML=Object.entries(C).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+$('fd').innerHTML=GRID.map(d=>`<option value="${d}">${dayLabel(d)}</option>`).join('');
+function openS(d,id,start){
+  const s=id?st.days[d].find(x=>x.id===id):null;
+  cur={type:'s',d,id};
+  $('fs').hidden=false;$('fx').hidden=true;$('del').hidden=!s;
+  $('dt').textContent=s?'แก้ไขช่วงอ่าน':'เพิ่มช่วงอ่าน';
+  $('fk').value=s?s.k:'231';$('ft').value=s?s.t:'';$('fd').value=d;
+  const st0=start||'15:00';$('fs1').value=s?s.s:st0;$('fe').value=s?s.e:`${pad((+st0.slice(0,2)+2)%24)}:${st0.slice(3)}`;
+  $('fdone').checked=!!s?.done;dlg.returnValue='';dlg.showModal();
+}
+function openE(k){
+  cur={type:'e',k};const r=st.rooms[k]||{},ex=EX.find(x=>x.k===k);
+  $('fs').hidden=true;$('fx').hidden=false;$('del').hidden=true;
+  $('dt').textContent='วันสอบ';$('fxname').textContent=`${C[k].n} · ${dayLabel(ex.d)} ${ex.s}–${ex.e}`;
+  $('fr').value=r.r||'TBA';$('fseat').value=r.s||'TBA';dlg.returnValue='';dlg.showModal();
+}
+dlg.addEventListener('close',()=>{
+  if(dlg.returnValue!=='ok'||!cur)return;
+  if(cur.type==='e'){st.rooms[cur.k]={r:$('fr').value,s:$('fseat').value};save();toast('บันทึกห้องสอบแล้ว');return}
+  let s1=$('fs1').value||'15:00',e=$('fe').value||'17:00';if(kM(e)<=kM(s1))e=`${pad((+s1.slice(0,2)+1)%24)}:${s1.slice(3)}`;
+  const v={s:s1,e,k:$('fk').value,t:$('ft').value.trim(),done:$('fdone').checked},nd=$('fd').value;
+  snap();
+  if(cur.id){const L=st.days[cur.d],i=L.findIndex(x=>x.id===cur.id);const o={...L[i],...v};L.splice(i,1);(st.days[nd]=st.days[nd]||[]).push(o)}
+  else (st.days[nd]=st.days[nd]||[]).push({id:uid(),...v});
+  save();render();toast(cur.id?'บันทึกแล้ว':'เพิ่มแล้ว');
+});
+$('del').onclick=()=>{if(!cur?.id)return;snap();st.days[cur.d]=st.days[cur.d].filter(x=>x.id!==cur.id);save();cur=null;dlg.close();render();toast('ลบแล้ว · กด “ย้อนกลับ” ได้')};
+// calendar clicks
+const cal=$('cal');
+const inl=s=>esc(s).replace(/★/g,'<span class="hs">★</span>').replace(/\[\[(.+?)\]\]/g,(_,c)=>`<code>${c}</code>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\(p\.(\d+(?:[–-]\d+)?(?:, ?\d+(?:[–-]\d+)?)*)\)/g,'<span class="pg">สไลด์ p.$1</span>');
+const md=src=>{const L=src.split('\n');let o='',i=0;while(i<L.length){const l=L[i];
+  if(l.startsWith('> ')){let b=[];while(i<L.length&&L[i].startsWith('> ')){b.push(esc(L[i].slice(2)));i++}o+=`<pre>${b.join('\n')}</pre>`;continue}
+  if(/^\s*- /.test(l)){let b=[];while(i<L.length&&/^\s*- /.test(L[i])){b.push(`<li>${inl(L[i].replace(/^\s*- /,''))}</li>`);i++}o+=`<ul>${b.join('')}</ul>`;continue}
+  if(/^\d+\. /.test(l)){let b=[];while(i<L.length&&/^\d+\. /.test(L[i])){b.push(`<li>${inl(L[i].replace(/^\d+\. /,''))}</li>`);i++}o+=`<ol>${b.join('')}</ol>`;continue}
+  if(l.startsWith('@img ')||l.startsWith('@svg ')){const [nm,cap='']=l.slice(5).split('|').map(x=>x.trim());
+    const media=l[1]==='i'?`<img src="img/${esc(nm)}.jpg" alt="${esc(cap)}" loading="lazy" data-zoom>`:((window.DIAG||{})[nm]||'');
+    if(media)o+=`<figure class="${l[1]==='i'?'fimg':'fsvg'}">${media}${cap?`<figcaption>${inl(cap)}</figcaption>`:''}</figure>`;i++;continue}
+  if(l.startsWith('### '))o+=`<h4>${inl(l.slice(4))}</h4>`;else if(l.startsWith('## '))o+=`<h3>${inl(l.slice(3))}</h3>`;
+  else if(l.startsWith('! '))o+=`<div class="tip">${inl(l.slice(2))}</div>`;else if(l.startsWith('? '))o+=`<div class="ex">${inl(l.slice(2))}</div>`;
+  else if(l.trim())o+=`<p>${inl(l)}</p>`;i++}return o};
+const ORDER=['232','211','241','212','261','231'];
+const rList=k=>T[k].filter(x=>x.h&&cFor(k,x.h)).map(x=>x.h);
+let rcur=null;
+function firstTopic(){if(st.rlast&&cFor(st.rlast.k,st.rlast.head))return st.rlast;const sd=studyDay();for(const k of ORDER)for(const x of T[k])if(x.h&&cFor(k,x.h)&&tdays(k,x.h).d.includes(sd))return{k,head:x.h};for(const k of ORDER){const L=rList(k);if(L.length)return{k,head:L[0]}}return null}
+function renderSide(){const sd=studyDay();st.tdone=st.tdone||{};
+  $('rside').innerHTML=`<div class="leg">${stars(3)} สำคัญมาก · ${stars(2)} ควรอ่าน · ${stars(1)} อ่านผ่าน ๆ</div>`+ORDER.map(k=>{const L=T[k].filter(x=>x.h),has=L.some(x=>cFor(k,x.h)),ex=EX.find(x=>x.k===k),q=D(ex.d);
+    return `<div style="--c:${C[k].c}"><h3>${esc(C[k].n)}<small>สอบ ${q.getDate()} ${MO[q.getMonth()]}</small></h3>${has?L.filter(x=>cFor(k,x.h)).map(x=>{const on=rcur&&rcur.k===k&&rcur.head===x.h,ok=st.tdone[k+':'+x.h],td=tdays(k,x.h).d.includes(sd);
+      return `<button class="ri${on?' on':''}${ok?' ok':''}" data-rk="${k}" data-rh="${esc(x.h)}"><span class="dot"></span><span class="rl">${esc(x.h)}${stars((impFor(k,x.h)||[0])[0])}${(()=>{const pg=progOf(k,x.h);return pg?`<span class="mini"><b style="width:${pg}%"></b></span>`:''})()}</span>${td?'<span class="tday">วันนี้</span>':''}${(()=>{const pg=progOf(k,x.h);return pg?`<span class="pc${pg>=100?' full':''}">${pg}%</span>`:''})()}</button>`}).join(''):'<div class="soon">เนื้อหายังไม่ได้ทำ</div>'}</div>`}).join('')}
+
+function renderQuiz(k,head,c){st.qz=st.qz||{};const key=k+':'+head;const S=st.qz[key]=st.qz[key]||{ans:{},f:'all'};
+  const Q=c.quiz,n=Q.length,ls=[...new Set(Q.map(q=>q.l))];
+  const bar=()=>{const got=Object.keys(S.ans).length,sc=Q.filter((q,i)=>S.ans[i]===q.a).length;
+    return `<b>ตอบแล้ว ${got}/${n}</b><span>ถูก ${sc} ข้อ${got?` (${Math.round(sc/got*100)}%)`:''}</span><span class="sp"></span><button data-q="redowrong">ทำข้อที่ผิดใหม่</button><button data-q="reset">ทำใหม่ทั้งหมด</button>`};
+  const card=i=>{const q=Q[i],a=S.ans[i],done=a!==undefined,st2=done?(a===q.a?'right':'wrong'):'';
+    return `<div class="qc ${st2}" id="qc${i}"><h4><small>ข้อ ${i+1} · ${esc(q.l)}</small>${esc(q.q)}</h4><pre>${esc(q.code)}</pre>`+
+      q.ch.map((t,j)=>{let cl='op';if(done){if(j===q.a)cl+=' ok';else if(j===a)cl+=' bad'}
+        return `<button class="${cl}" data-qi="${i}" data-qj="${j}" ${done?'disabled':''}>${'ABCD'[j]}. ${esc(t)}${done&&j===q.a?' ✓':done&&j===a?' ✗':''}</button>`}).join('')+
+      (done?`<div class="why"><b>${a===q.a?'ถูก':'ผิด'} · เฉลย ${'ABCD'[q.a]}</b> · ${esc(q.why)} <button class="qretry" data-qr="${i}">ลองข้อนี้ใหม่</button></div>`:'')+`</div>`};
+  const vis=(q,i)=>S.f==='all'||(S.f==='wrong'?S.ans[i]!==undefined&&S.ans[i]!==q.a:S.f==='todo'?S.ans[i]===undefined:q.l===S.f);
+  let o=`<div class="qz"><div class="qbar" id="qbar">${bar()}</div>`;
+  o+=`<div class="flt seg">${['all','todo','wrong',...ls].map(x=>`<button data-qf="${x}" class="${S.f===x?'on':''}">${x==='all'?'ทั้งหมด':x==='wrong'?'ข้อที่ผิด':x==='todo'?'ยังไม่ตอบ':x}</button>`).join('')}</div>`;
+  o+=`<div class="tip">กดเลือกคำตอบแล้วเฉลยกับเหตุผลจะขึ้นทันที ระบบจำคำตอบไว้ ปิดแอปแล้วกลับมาทำต่อได้</div>`;
+  Q.forEach((q,i)=>{if(vis(q,i))o+=card(i)});
+  $('rbody').innerHTML=o+'</div>';
+  $('rbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.qi!==undefined){const i=+b.dataset.qi;if(S.ans[i]!==undefined)return;S.ans[i]=+b.dataset.qj;save();
+      const el=document.getElementById('qc'+i);el.outerHTML=card(i);document.getElementById('qbar').innerHTML=bar();return}
+    if(b.dataset.qf){S.f=b.dataset.qf;save();renderQuiz(k,head,c);return}
+    if(b.dataset.qr!==undefined){const i=+b.dataset.qr;delete S.ans[i];save();document.getElementById('qc'+i).outerHTML=card(i);document.getElementById('qbar').innerHTML=bar();return}
+    if(b.dataset.q==='redowrong'){const w=Q.map((q,i)=>i).filter(i=>S.ans[i]!==undefined&&S.ans[i]!==Q[i].a);if(!w.length){alert('ยังไม่มีข้อที่ผิด');return}if(!confirm(`ล้างคำตอบ ${w.length} ข้อที่ผิด แล้วทำใหม่?`))return;w.forEach(i=>delete S.ans[i]);S.f='todo';save();renderQuiz(k,head,c);window.scrollTo(0,$('rbody').offsetTop-10);return}
+    if(b.dataset.q==='reset'){if(!confirm('ล้างคำตอบแล้วเริ่มใหม่?'))return;st.qz[key]={ans:{},f:'all'};save();renderQuiz(k,head,c);window.scrollTo(0,$('rbody').offsetTop-10)}}}
+function openR(k,head){rcur={k,head};st.rlast=rcur;save();const c=cFor(k,head),mode=st.rmode||'sum';
+  $('readPage').style.setProperty('--c',C[k].c);
+  $('rcourse').textContent=C[k].n;$('rtitle').textContent=head;
+  {const im=impFor(k,head);$('rimp').innerHTML=im?`${stars(im[0])} ${esc(im[1]||'')}`:''}
+  $('rfile').textContent=c.file?'สไลด์ประกอบ: Downloads › สไลด์สอบ › '+c.file.replace(/\//g,' › '):'';
+  $('tSum').classList.toggle('on',mode==='sum');$('tFull').classList.toggle('on',mode==='full');
+  $('rbody').onclick=null;$('tSum').parentNode.style.display=c.quiz?'none':'';
+  if(c.quiz)renderQuiz(k,head,c);else $('rbody').innerHTML=md(mode==='sum'?c.sum:c.full);
+  $('rdone').checked=!!(st.tdone||{})[k+':'+head];
+  const L=rList(k),i=L.indexOf(head);$('rprev').disabled=i<=0;$('rnext').disabled=i>=L.length-1;
+  renderSide();$('rside').classList.remove('open');setTimeout(updProg,50);$('rbody').querySelectorAll('img').forEach(im=>im.addEventListener('load',()=>{if(!progRaf)progRaf=requestAnimationFrame(updProg)},{once:true}))}
+function goRead(k,head){if(k)st.rlast={k,head};save();if(location.hash!=='#read')location.hash='read';else route()}
+function route(){const rd=location.hash==='#read';
+  $('readPage').hidden=!rd;$('calHead').hidden=rd;$('calMain').hidden=rd;
+  $('nRead').classList.toggle('on',rd);$('nCal').classList.toggle('on',!rd);
+  if(rd){const t=firstTopic();if(t)openR(t.k,t.head);window.scrollTo(0,0)}else render()}
+
+const progKey=(k,head)=>k+':'+head+':'+(st.rmode||'sum');
+const progOf=(k,head)=>{const r=st.rprog||{};return Math.max(r[k+':'+head+':sum']||0,r[k+':'+head+':full']||0)};
+let progRaf=0;
+function updProg(){progRaf=0;if(location.hash!=='#read'||!rcur)return;const b=$('rbody');const top=b.getBoundingClientRect().top+window.scrollY;const h=b.offsetHeight;if(!h)return;
+  const seen=window.scrollY+window.innerHeight-top;let pct=Math.round(Math.max(0,Math.min(1,seen/h))*100);
+  const atEnd=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4;if(atEnd)pct=100;
+  $('rbar').style.width=pct+'%';$('rpct').textContent=pct+'%';
+  st.rprog=st.rprog||{};const key=progKey(rcur.k,rcur.head);if(pct>(st.rprog[key]||0)){const was=st.rprog[key]||0;st.rprog[key]=pct;save();if(Math.floor(was/10)!==Math.floor(pct/10)||pct===100)renderSide()}}
+window.addEventListener('scroll',()=>{if(!progRaf)progRaf=requestAnimationFrame(updProg)},{passive:true});
+window.addEventListener('resize',()=>{if(!progRaf)progRaf=requestAnimationFrame(updProg)});
+window.addEventListener('hashchange',route);
+$('nCal').onclick=e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()};
+$('rside').addEventListener('click',e=>{const b=e.target.closest('.ri');if(b){openR(b.dataset.rk,b.dataset.rh);window.scrollTo(0,0)}});
+$('rbody').addEventListener('click',e=>{const im=e.target.closest('[data-zoom]');if(im){const z=$('zoom');z.querySelector('img').src=im.src;z.classList.add('on')}});
+$('zoom').onclick=()=>$('zoom').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on')});
+$('mtoc').onclick=()=>$('rside').classList.toggle('open');
+$('tSum').onclick=()=>{st.rmode='sum';save();openR(rcur.k,rcur.head)};
+$('tFull').onclick=()=>{st.rmode='full';save();openR(rcur.k,rcur.head)};
+$('rdone').onchange=e=>{st.tdone=st.tdone||{};st.tdone[rcur.k+':'+rcur.head]=e.target.checked;save();renderSide();toast(e.target.checked?'ติ๊กว่าอ่านจบแล้ว':'เอาติ๊กออกแล้ว')};
+$('rprev').onclick=()=>{const L=rList(rcur.k),i=L.indexOf(rcur.head);if(i>0){openR(rcur.k,L[i-1]);window.scrollTo(0,0)}};
+$('rnext').onclick=()=>{const L=rList(rcur.k),i=L.indexOf(rcur.head);if(i<L.length-1){openR(rcur.k,L[i+1]);window.scrollTo(0,0)}};
+
+$('xs').addEventListener('click',e=>{const x=e.target.closest('[data-exam]');if(x)openE(x.dataset.exam)});
+cal.addEventListener('click',e=>{
+  if(st.view==='topics'){const rb=e.target.closest('.rd');if(rb){e.preventDefault();goRead(rb.dataset.rk,rb.dataset.rh);return}if(e.target.id==='tdOnly'){onlyDay=!onlyDay;render()}return}
+  const ev=e.target.closest('[data-id]'),ex=e.target.closest('[data-exam]');
+  if(ex){openE(ex.dataset.exam);return}
+  if(ev){openS(ev.dataset.d,ev.dataset.id);return}
+  const c=e.target.closest('[data-day]');if(!c)return;
+  let start;if(c.classList.contains('col')){const y=e.clientY-c.getBoundingClientRect().top;const m=Math.floor((y/HH*60)/30)*30+H0*60;start=`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`}
+  openS(c.dataset.day,null,start);
+});
+// drag between days (month)
+let drag=null;
+cal.addEventListener('dragstart',e=>{const ev=e.target.closest('[data-id]');if(!ev)return;drag={d:ev.dataset.d,id:ev.dataset.id};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',ev.dataset.id)}catch(_){}});
+cal.addEventListener('dragover',e=>{const c=e.target.closest('.cell');if(c&&drag){e.preventDefault();cal.querySelectorAll('.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
+cal.addEventListener('dragleave',e=>{const c=e.target.closest('.cell');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+cal.addEventListener('drop',e=>{const c=e.target.closest('.cell');if(!c||!drag)return;e.preventDefault();const nd=c.dataset.day;
+  if(nd!==drag.d){snap();const L=st.days[drag.d],i=L.findIndex(x=>x.id===drag.id);const[o]=L.splice(i,1);(st.days[nd]=st.days[nd]||[]).push(o);save();render();toast('ย้ายไป '+dayLabel(nd))}else c.classList.remove('over');drag=null});
+cal.addEventListener('dragend',()=>{drag=null;cal.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+// toolbar
+$('vMonth').onclick=()=>{st.view='month';save();render()};
+$('vWeek').onclick=()=>{st.view='week';save();render()};
+$('vTopics').onclick=()=>{st.view='topics';save();render()};
+cal.addEventListener('change',e=>{if(e.target.id==='tdSel'){selDay=e.target.value;render();return}const t=e.target.dataset.t;if(!t)return;st.tdone=st.tdone||{};st.tdone[t]=e.target.checked;save();render()});
+$('prev').onclick=()=>{st.week=Math.max(0,st.week-1);save();render()};
+$('next').onclick=()=>{st.week=Math.min(2,st.week+1);save();render()};
+$('today').onclick=()=>{selDay=null;const i=GRID.indexOf(ymd(new Date()));if(i>=0)st.week=Math.floor(i/7);save();render();cal.scrollIntoView({behavior:'smooth',block:'start'})};
+$('undo').onclick=()=>{if(!hist.length){toast('ไม่มีอะไรให้ย้อน');return}st=JSON.parse(hist.pop());save();render();toast('ย้อนกลับแล้ว')};
+$('backup').onclick=()=>{$('panel').classList.toggle('on');$('json').value=JSON.stringify(st)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);toast('คัดลอกแล้ว')}catch(e){$('json').select();toast('เลือกข้อความแล้ว กด Ctrl+C')}};
+const load=txt=>{try{const o=JSON.parse(txt);if(!o||!o.days)throw 0;snap();st={...fresh(),...o,rooms:o.rooms||{}};save();render();toast('นำเข้าเรียบร้อย')}catch(e){toast('ข้อมูลไม่ถูกต้อง')}};
+$('imp').onclick=()=>load($('json').value);
+$('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
+$('reset').onclick=()=>$('confirm').classList.add('on');
+$('no').onclick=()=>$('confirm').classList.remove('on');
+$('yes').onclick=()=>{snap();const v=st.view,w=st.week;st=fresh();st.view=v;st.week=w;save();render();$('confirm').classList.remove('on');toast('รีเซ็ตแล้ว · กด “ย้อนกลับ” ได้')};
+route();tick();setInterval(()=>{tick();if(st.view!=='month'&&!dlg.open&&location.hash!=='#read'&&!document.activeElement?.matches?.('select'))render()},60000);
+}
+</script>
+</body>
+</html>
