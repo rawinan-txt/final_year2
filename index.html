@@ -297,6 +297,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script src="content-232.js"></script>
 <script src="content-211.js"></script>
 <script src="content-241.js"></script>
+<script src="content-231.js"></script>
 <script src="diagrams.js"></script>
 <script>
 {
@@ -384,17 +385,22 @@ const T={
  {h:'Path analysis',s:''},
  {h:'สไลด์ L15 Final Recap (57 หน้า)',s:'ใช้เป็นแกนทบทวน'}],
 '231':[
+ {h:'ฝึกทำข้อสอบ · 81 ข้อ (ทุกบท)',s:'แบบทดสอบ กดตอบแล้วเห็นเฉลยทันที มีโจทย์คำนวณ subnet, fragment, RTT, cwnd'},
  {g:'Network Layer · 22 ข้อ (สไลด์ Chapter 4 และ 5)'},
- {h:'IP addressing',s:'IPv4, subnetting / CIDR, DHCP, NAT, IPv6'},
- {h:'Router & forwarding',s:'การทำงานของ router, forwarding table'},
- {h:'Routing',s:'routing algorithm (link state / distance vector), routing protocol, ICMP'},
+ {h:'N1 · ภาพรวม Network layer',s:'forwarding vs routing · data/control plane · SDN · service model'},
+ {h:'N2 · IP datagram และ fragmentation',s:'header, TTL, protocol number, คำนวณ offset'},
+ {h:'N3 · IP addressing และ subnetting',s:'public/private, class, CIDR, คำนวณ subnet, VLSM'},
+ {h:'N4 · DHCP, NAT, IPv6',s:'DORA, NAT table, IPv6 header, tunneling'},
+ {h:'N5 · Generalized forwarding (OpenFlow) และ middlebox',s:'match+action, flow table, IP hourglass, end-to-end'},
+ {h:'N6 · Routing: AS, OSPF, BGP',s:'intra/inter-AS, RIP, OSPF, eBGP/iBGP, hot potato'},
+ {h:'N7 · SDN control plane, ICMP, SNMP',s:'northbound/southbound, OpenFlow messages, traceroute, MIB'},
  {g:'Transport Layer · 22 ข้อ (สไลด์ Chapter 6)'},
- {h:'UDP และ multiplexing',s:'port number, UDP segment'},
- {h:'Reliable data transfer',s:'หลักการส่งข้อมูลแบบเชื่อถือได้'},
- {h:'TCP',s:'segment, 3-way handshake, flow control, congestion control'},
+ {h:'T1 · Transport, multiplexing และ UDP',s:'demux UDP/TCP, UDP header, checksum'},
+ {h:'T2 · TCP: segment, RTT, reliable, flow control, handshake',s:'seq/ACK, timeout, fast retransmit, rwnd, 3-way'},
+ {h:'T3 · Congestion control และ QUIC',s:'AIMD, slow start, ssthresh, CUBIC, BBR, ECN, fairness, throughput'},
  {g:'5G และดาวเทียม · 6 ข้อ'},
- {h:'5G Technology',s:'Lecture 13–14'},
- {h:'Internet service over satellite',s:'Lecture 15'}]};
+ {h:'S1 · 5G Technology',s:'1G–6G, NTN, NSA/SA, NEA/NIA, quantum, QKD, PQC'},
+ {h:'S2 · Internet service over satellite',s:'GEO/LEO, OneWeb, NT nexConnect'}]};
 // topic → [days it is planned, days it is reviewed]
 const N=s=>'2026-'+s;
 const TD={
@@ -403,7 +409,7 @@ const TD={
 '241':{'ฝึกอ่านโค้ด':[['12-02'],['12-03']],'L9':[['12-01'],['12-02']],'L10':[['12-01'],['12-02']],'L11':[['12-02'],[]],'L12':[['12-02'],[]],'L13':[['12-02'],[]],'L14':[['12-02'],[]],'L1–8':[['12-02'],[]]},
 '212':{'Lecture/Lab 8':[['12-03'],[]],'Lecture/Lab 9':[['12-03'],[]],'Lecture/Lab 10':[['12-03'],[]],'Lecture/Lab 11':[['12-03'],[]],'Lecture/Lab 12':[['12-03'],[]],'Lecture/Lab 13':[['12-03'],[]],'Lecture/Lab 14':[['12-03'],[]],'Lecture/Lab 15':[['12-03'],[]]},
 '261':{'L8':[['12-04'],['12-07']],'L9':[['12-04'],['12-07']],'L10':[['12-05'],['12-07']],'L11':[['12-05'],['12-07']],'L12–13':[['12-05'],['12-07']],'L14':[['12-06'],['12-07']],'Detailed DFD':[['12-06'],['12-07']],'ECP and BVA':[['12-07'],[]],'Path analysis':[['12-07'],[]],'สไลด์ L15':[['12-07'],[]]},
-'231':{'IP addressing':[['12-05'],['12-08']],'Router':[['12-05'],['12-08']],'Routing':[['12-06'],['12-08']],'UDP':[['12-06'],['12-08']],'Reliable':[['12-06'],['12-08']],'TCP':[['12-08'],[]],'5G':[['12-08'],[]],'Internet service':[['12-08'],[]]}};
+'231':{'ฝึกทำข้อสอบ':[['12-08'],['12-09']],'N1':[['12-05'],['12-08']],'N2':[['12-05'],['12-08']],'N3':[['12-05'],['12-08']],'N4':[['12-05'],['12-08']],'N5':[['12-06'],['12-08']],'N6':[['12-06'],['12-08']],'N7':[['12-06'],['12-08']],'T1':[['12-06'],['12-08']],'T2':[['12-07'],['12-08']],'T3':[['12-07'],['12-08']],'S1':[['12-07'],['12-09']],'S2':[['12-07'],['12-09']]}};
 const tdays=(k,head)=>{const m=TD[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x+'·')||head.startsWith(x));return key?{d:m[key][0].map(N),r:m[key][1].map(N)}:{d:[],r:[]}};
 
 const CT=window.CONTENT||{};
@@ -415,7 +421,7 @@ const IMP={
 '241':{'ฝึกอ่านโค้ด':[3,'โจทย์อ่านโค้ดครอบคลุมทุกบท ทำก่อนสอบ'],'L9':[3,'พื้นฐาน Node.js, module, fs async/sync, http server · Quiz 3'],'L10':[3,'Express, Router, static, form GET/POST (req.query vs req.body) · Quiz 3'],'L11':[3,'.env, cookie vs session, mysql2 · Quiz 3'],'L12':[3,'HTTP, JSON, cookie vs LocalStorage, REST 6 ข้อ, fetch/XHR · Quiz 4'],'L13':[3,'CRUD↔HTTP method, CORS, JWT, Axios · Quiz 4'],'L14':[2,'React: Virtual DOM, JSX, props/state, lifecycle · Quiz 5'],'L1–8':[2,'พื้นฐาน ไม่ยาก แต่มีจุดหลอก: specificity, cascading, var/let, ==/===, DOM, ES เวอร์ชัน']},
 '212':{'Lecture/Lab 8':[2,''],'Lecture/Lab 9':[2,''],'Lecture/Lab 10':[3,'shell script เขียน/อ่านเป็นโจทย์ได้ง่าย'],'Lecture/Lab 11':[2,''],'Lecture/Lab 12':[2,''],'Lecture/Lab 13':[2,''],'Lecture/Lab 14':[1,''],'Lecture/Lab 15':[2,'']},
 '261':{'L8':[2,'Part 1 (15 คะแนน)'],'L9':[2,'Part 1'],'L10':[2,'Part 1'],'L11':[2,'Part 1'],'L12–13':[3,'Part 1 + พื้นฐานของ ECP/BVA ใน Part 2'],'L14':[2,'Part 1'],'Detailed DFD':[3,'Part 2 (25 คะแนน) ลงมือทำ'],'ECP and BVA':[3,'Part 2 ลงมือทำ'],'Path analysis':[3,'Part 2 ลงมือทำ'],'สไลด์ L15':[3,'สไลด์สรุปไฟนอลของอาจารย์']},
-'231':{'IP addressing':[3,'Network Layer 22 ข้อ'],'Router':[3,'Network Layer'],'Routing':[3,'Network Layer'],'UDP':[3,'Transport Layer 22 ข้อ'],'Reliable':[3,'Transport Layer'],'TCP':[3,'Transport Layer'],'5G':[1,'ออก 6 ข้อรวมกับดาวเทียม'],'Internet service':[1,'ออก 6 ข้อรวมกับ 5G']}};
+'231':{'ฝึกทำข้อสอบ':[3,'ทำก่อนสอบ แล้วกดทำข้อที่ผิดใหม่'],'N1':[2,'แนวคิดพื้นฐาน ข้อสอบถามนิยามได้'],'N2':[3,'มีโจทย์คำนวณ fragment'],'N3':[3,'มีโจทย์คำนวณ subnet / VLSM'],'N4':[3,'DHCP, NAT, IPv6'],'N5':[2,'OpenFlow match+action'],'N6':[3,'OSPF, BGP'],'N7':[2,'SDN, ICMP, SNMP'],'T1':[3,'demux, UDP, checksum'],'T2':[3,'TCP หลัก'],'T3':[3,'congestion control'],'S1':[1,'ออก 6 ข้อรวมกับดาวเทียม'],'S2':[1,'ออก 6 ข้อรวมกับ 5G']}};
 const impFor=(k,head)=>{const m=IMP[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x));return key?m[key]:null};
 const stars=(n,cls='st')=>n?`<span class="${cls}" title="${['','อ่านผ่าน ๆ','ควรอ่าน','สำคัญมาก'][n]}">${'★'.repeat(n)}${'<i>★</i>'.repeat(3-n)}</span>`:'';
 // the "study day": before 05:00, still count as the previous day if a late block from it is running
@@ -575,7 +581,7 @@ function renderQuiz(k,head,c){st.qz=st.qz||{};const key=k+':'+head;const S=st.qz
   const bar=()=>{const got=Object.keys(S.ans).length,sc=Q.filter((q,i)=>S.ans[i]===q.a).length;
     return `<b>ตอบแล้ว ${got}/${n}</b><span>ถูก ${sc} ข้อ${got?` (${Math.round(sc/got*100)}%)`:''}</span><span class="sp"></span><button data-q="redowrong">ทำข้อที่ผิดใหม่</button><button data-q="reset">ทำใหม่ทั้งหมด</button>`};
   const card=i=>{const q=Q[i],a=S.ans[i],done=a!==undefined,st2=done?(a===q.a?'right':'wrong'):'';
-    return `<div class="qc ${st2}" id="qc${i}"><h4><small>ข้อ ${i+1} · ${esc(q.l)}</small>${esc(q.q)}</h4><pre>${esc(q.code)}</pre>`+
+    return `<div class="qc ${st2}" id="qc${i}"><h4><small>ข้อ ${i+1} · ${esc(q.l)}</small>${esc(q.q)}</h4>${q.code?`<pre>${esc(q.code)}</pre>`:''}`+
       q.ch.map((t,j)=>{let cl='op';if(done){if(j===q.a)cl+=' ok';else if(j===a)cl+=' bad'}
         return `<button class="${cl}" data-qi="${i}" data-qj="${j}" ${done?'disabled':''}>${'ABCD'[j]}. ${esc(t)}${done&&j===q.a?' ✓':done&&j===a?' ✗':''}</button>`}).join('')+
       (done?`<div class="why"><b>${a===q.a?'ถูก':'ผิด'} · เฉลย ${'ABCD'[q.a]}</b> · ${esc(q.why)} <button class="qretry" data-qr="${i}">ลองข้อนี้ใหม่</button></div>`:'')+`</div>`};
