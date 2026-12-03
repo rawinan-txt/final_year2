@@ -298,6 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script src="content-211.js"></script>
 <script src="content-241.js"></script>
 <script src="content-231.js"></script>
+<script src="content-261.js"></script>
 <script src="diagrams.js"></script>
 <script>
 {
@@ -372,6 +373,7 @@ const T={
  {h:'Lecture/Lab 14 · Windows System Admin',s:'user/group, service, PowerShell เบื้องต้น'},
  {h:'Lecture/Lab 15 · System Monitoring',s:'top, df, log, Nagios'}],
 '261':[
+ {h:'ฝึกทำข้อสอบ · 83 ข้อ',s:'กดตอบแล้วเห็นเฉลยทันที · Part 1 ทฤษฎี + Part 2 DFD, ECP/BVA, path'},
  {g:'Part 1 · 15 คะแนน'},
  {h:'L8 · User Interface Design',s:'UI design process, Golden rules (Theo Mandel), UI prototype'},
  {h:'L9 · Design Architecture and Methodology',s:''},
@@ -408,7 +410,7 @@ const TD={
 '211':{'ควิซฝึก':[['12-01'],['12-02']],'แนวข้อสอบ':[['12-01'],[]],'OS#1':[['11-28'],['12-01']],'OS#2':[['11-28'],['12-01']],'OS#3':[['11-28'],['12-01']],'OS#4':[['11-29'],['12-01']],'OS#5':[['11-29'],['12-01']],'OS#6':[['11-30'],['12-01']],'OS#7':[['11-30'],['12-01']],'Homework':[['12-01'],[]]},
 '241':{'ฝึกอ่านโค้ด':[['12-02'],['12-03']],'L9':[['12-01'],['12-02']],'L10':[['12-01'],['12-02']],'L11':[['12-02'],[]],'L12':[['12-02'],[]],'L13':[['12-02'],[]],'L14':[['12-02'],[]],'L1–8':[['12-02'],[]]},
 '212':{'Lecture/Lab 8':[['12-03'],[]],'Lecture/Lab 9':[['12-03'],[]],'Lecture/Lab 10':[['12-03'],[]],'Lecture/Lab 11':[['12-03'],[]],'Lecture/Lab 12':[['12-03'],[]],'Lecture/Lab 13':[['12-03'],[]],'Lecture/Lab 14':[['12-03'],[]],'Lecture/Lab 15':[['12-03'],[]]},
-'261':{'L8':[['12-04'],['12-07']],'L9':[['12-04'],['12-07']],'L10':[['12-05'],['12-07']],'L11':[['12-05'],['12-07']],'L12–13':[['12-05'],['12-07']],'L14':[['12-06'],['12-07']],'Detailed DFD':[['12-06'],['12-07']],'ECP and BVA':[['12-07'],[]],'Path analysis':[['12-07'],[]],'สไลด์ L15':[['12-07'],[]]},
+'261':{'ฝึกทำข้อสอบ':[['12-07'],['12-08']],'L8':[['12-04'],['12-07']],'L9':[['12-04'],['12-07']],'L10':[['12-05'],['12-07']],'L11':[['12-05'],['12-07']],'L12–13':[['12-05'],['12-07']],'L14':[['12-06'],['12-07']],'Detailed DFD':[['12-06'],['12-07']],'ECP and BVA':[['12-07'],[]],'Path analysis':[['12-07'],[]],'สไลด์ L15':[['12-07'],[]]},
 '231':{'ฝึกทำข้อสอบ':[['12-08'],['12-09']],'N1':[['12-05'],['12-08']],'N2':[['12-05'],['12-08']],'N3':[['12-05'],['12-08']],'N4':[['12-05'],['12-08']],'N5':[['12-06'],['12-08']],'N6':[['12-06'],['12-08']],'N7':[['12-06'],['12-08']],'T1':[['12-06'],['12-08']],'T2':[['12-07'],['12-08']],'T3':[['12-07'],['12-08']],'S1':[['12-07'],['12-09']],'S2':[['12-07'],['12-09']]}};
 const tdays=(k,head)=>{const m=TD[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x+'·')||head.startsWith(x));return key?{d:m[key][0].map(N),r:m[key][1].map(N)}:{d:[],r:[]}};
 
@@ -420,7 +422,7 @@ const IMP={
 '211':{'Homework':[3,'สอนการบ้านทีละชุด มีรูปโจทย์และรูปวิธีทำ'],'ควิซฝึก':[3,'แนวเดียวกับข้อสอบที่สุด · อ่านเป็นอย่างแรก'],'แนวข้อสอบ':[3,'สรุปแนวข้อสอบจากการบ้าน 1–5 อ่านก่อนบทอื่น'],'OS#1':[1,'บทนำ ออกน้อย เปิดหนังสือตอบได้'],'OS#2':[2,'fork/exec อ่านโค้ด (HW1) + สถานะ process'],'OS#3':[3,'HW2: Gantt chart + turnaround/waiting ออกแน่'],'OS#4':[3,'HW3: แปลง address + page replacement ออกแน่'],'OS#5':[3,'HW4: คำนวณ FAT + i-node'],'OS#6':[3,'HW5: disk arm + bitmap/linked list'],'OS#7':[2,'ไม่มีการบ้าน แต่ Banker/deadlock น่าจะออกข้อเขียน']},
 '241':{'ฝึกอ่านโค้ด':[3,'โจทย์อ่านโค้ดครอบคลุมทุกบท ทำก่อนสอบ'],'L9':[3,'พื้นฐาน Node.js, module, fs async/sync, http server · Quiz 3'],'L10':[3,'Express, Router, static, form GET/POST (req.query vs req.body) · Quiz 3'],'L11':[3,'.env, cookie vs session, mysql2 · Quiz 3'],'L12':[3,'HTTP, JSON, cookie vs LocalStorage, REST 6 ข้อ, fetch/XHR · Quiz 4'],'L13':[3,'CRUD↔HTTP method, CORS, JWT, Axios · Quiz 4'],'L14':[2,'React: Virtual DOM, JSX, props/state, lifecycle · Quiz 5'],'L1–8':[2,'พื้นฐาน ไม่ยาก แต่มีจุดหลอก: specificity, cascading, var/let, ==/===, DOM, ES เวอร์ชัน']},
 '212':{'Lecture/Lab 8':[2,''],'Lecture/Lab 9':[2,''],'Lecture/Lab 10':[3,'shell script เขียน/อ่านเป็นโจทย์ได้ง่าย'],'Lecture/Lab 11':[2,''],'Lecture/Lab 12':[2,''],'Lecture/Lab 13':[2,''],'Lecture/Lab 14':[1,''],'Lecture/Lab 15':[2,'']},
-'261':{'L8':[2,'Part 1 (15 คะแนน)'],'L9':[2,'Part 1'],'L10':[2,'Part 1'],'L11':[2,'Part 1'],'L12–13':[3,'Part 1 + พื้นฐานของ ECP/BVA ใน Part 2'],'L14':[2,'Part 1'],'Detailed DFD':[3,'Part 2 (25 คะแนน) ลงมือทำ'],'ECP and BVA':[3,'Part 2 ลงมือทำ'],'Path analysis':[3,'Part 2 ลงมือทำ'],'สไลด์ L15':[3,'สไลด์สรุปไฟนอลของอาจารย์']},
+'261':{'ฝึกทำข้อสอบ':[3,'ทำก่อนสอบ แล้วกดทำข้อที่ผิดใหม่'],'L8':[2,'Part 1 (15 คะแนน)'],'L9':[2,'Part 1'],'L10':[2,'Part 1'],'L11':[2,'Part 1'],'L12–13':[3,'Part 1 + พื้นฐานของ ECP/BVA ใน Part 2'],'L14':[2,'Part 1'],'Detailed DFD':[3,'Part 2 (25 คะแนน) ลงมือทำ'],'ECP and BVA':[3,'Part 2 ลงมือทำ'],'Path analysis':[3,'Part 2 ลงมือทำ'],'สไลด์ L15':[3,'สไลด์สรุปไฟนอลของอาจารย์']},
 '231':{'ฝึกทำข้อสอบ':[3,'ทำก่อนสอบ แล้วกดทำข้อที่ผิดใหม่'],'N1':[2,'แนวคิดพื้นฐาน ข้อสอบถามนิยามได้'],'N2':[3,'มีโจทย์คำนวณ fragment'],'N3':[3,'มีโจทย์คำนวณ subnet / VLSM'],'N4':[3,'DHCP, NAT, IPv6'],'N5':[2,'OpenFlow match+action'],'N6':[3,'OSPF, BGP'],'N7':[2,'SDN, ICMP, SNMP'],'T1':[3,'demux, UDP, checksum'],'T2':[3,'TCP หลัก'],'T3':[3,'congestion control'],'S1':[1,'ออก 6 ข้อรวมกับดาวเทียม'],'S2':[1,'ออก 6 ข้อรวมกับ 5G']}};
 const impFor=(k,head)=>{const m=IMP[k]||{};const key=Object.keys(m).find(x=>head===x||head.startsWith(x+' ')||head.startsWith(x));return key?m[key]:null};
 const stars=(n,cls='st')=>n?`<span class="${cls}" title="${['','อ่านผ่าน ๆ','ควรอ่าน','สำคัญมาก'][n]}">${'★'.repeat(n)}${'<i>★</i>'.repeat(3-n)}</span>`:'';
